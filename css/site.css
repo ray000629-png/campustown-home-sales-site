@@ -561,6 +561,27 @@ input[type="number"].invalid { border-color: var(--accent); }
 .cmp-bar.b i { background: var(--accent); }
 .cmp-diff { font-size: 0.8125rem; color: var(--text-secondary); text-align: right; font-variant-numeric: tabular-nums; }
 
+/* ---------- Figure footer: table view and source ---------- */
+.fig-foot { margin-top: auto; padding: 0.625rem var(--gutter) 0.875rem; border-top: 1px solid var(--rule); }
+.fig-table summary {
+  display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; list-style: none;
+  font-size: 0.8125rem; font-weight: 600; color: var(--primary);
+  padding: 0.3rem 0.6rem; margin-left: -0.6rem; border-radius: 6px;
+}
+.fig-table summary::-webkit-details-marker { display: none; }
+.fig-table summary:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.fig-table summary svg { width: 15px; height: 15px; flex: none; }
+.fig-table .when-open, .fig-table[open] .when-closed { display: none; }
+.fig-table[open] .when-open { display: inline; }
+.fig-table .table-wrap { margin-top: 0.5rem; border: 1px solid var(--rule); border-radius: 8px; max-height: 22rem; overflow: auto; }
+.data-table.compact { font-size: 0.8125rem; }
+.data-table.compact th, .data-table.compact td { padding: 0.4rem 0.75rem; }
+.data-table.compact thead th { position: sticky; top: 0; background: var(--card-head); z-index: 1; }
+.data-table.compact tbody th { font-weight: 600; text-align: left; }
+.data-table.compact tbody tr:last-child th { border-bottom: 0; }
+.data-table tr.hi th, .data-table tr.hi td { background: var(--accent-soft); }
+.fig-source { margin: 0.35rem 0 0; font-size: 0.75rem; color: var(--text-secondary); }
+
 /* ---------- Tables ---------- */
 .table-wrap { overflow-x: auto; }
 .lbl-short { display: none; }
@@ -713,6 +734,7 @@ input[type="number"].invalid { border-color: var(--accent); }
   .card-head, .filters { padding-left: 1rem; padding-right: 1rem; }
   .chart-box { margin-left: 0.5rem; margin-right: 0.5rem; }
   .map { margin-left: 0.75rem; margin-right: 0.75rem; }
+  .fig-foot { padding-left: 1rem; padding-right: 1rem; }
   .chart-cities { height: 38rem; }
   .chart-slope { height: 38rem; }
   .month-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-left: 0.75rem; margin-right: 0.75rem; }

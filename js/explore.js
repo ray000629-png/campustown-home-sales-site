@@ -392,7 +392,7 @@
     const withDate = rows.filter(r => r.year !== null);
     const groups = App.groupBy(withDate, r => r.year * 10 + r.quarter);
     const keys = [...groups.keys()].sort((a, b) => a - b);
-    if (!keys.length) return App.chartEmpty("c-trend", "No sales match these filters.");
+    if (!keys.length) { App.figTable("c-trend", "Median sale price by quarter", ["Quarter", "Median sale price", "Sales"], []); return App.chartEmpty("c-trend", "No sales match these filters."); }
     const pts = keys.map(k => ({ label: `${Math.floor(k / 10)} Q${k % 10}`, n: groups.get(k).length, med: App.median(groups.get(k).map(r => r.price)) }));
     $("trend-sub").textContent = `Median of the filtered sales in each quarter of the sale date. ${pts.some(p => p.n < 10) ? "Quarters with fewer than 10 sales are shown as hollow points." : ""}`;
     App.chart("c-trend", T => ({
@@ -423,6 +423,8 @@
         },
       }),
     }));
+    App.figTable("c-trend", "Median sale price by quarter for the filtered sales", ["Quarter", "Median sale price", "Sales"],
+      pts.map(p => ({ cells: [p.label, fmt.money(p.med), fmt.int(p.n)] })));
   }
 
   // ---------- Key numbers and summary ----------

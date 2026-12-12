@@ -29,7 +29,7 @@
         },
         options: App.baseOptions(T, {
           indexAxis: "y",
-          layout: { padding: { right: (opts.rightPad || 96) * (App.narrow() ? 0.82 : 1), left: opts.leftPad || 0 } },
+          layout: { padding: { right: (opts.rightPad || 96) * (App.narrow() ? 0.82 : 1), left: opts.leftPad || 0, top: opts.ref ? 24 : 0 } },
           scales: {
             x: App.axis(T, opts.xTitle, Object.assign({
               ticks: { color: T.textSecondary, padding: 6, maxTicksLimit: App.narrow() ? 4 : 8, callback: opts.tick },
@@ -40,6 +40,7 @@
             legend: { display: false },
             tooltip: App.tooltip(T, { callbacks: { title: c => opts.tipTitle(items[c[0].dataIndex]), label: c => opts.tipBody(items[c.dataIndex]) } }),
             endLabels: { labels: items.map(opts.endLabel), bold: items.map((it, i) => hi.has(i)) },
+            refLine: opts.ref ? { x: opts.ref.x, label: opts.ref.label, tone: "muted" } : undefined,
           },
         }),
       };
@@ -66,7 +67,10 @@
       xTitle: "Median sale price (USD)", yTitle: "City", tick: v => fmt.moneyShort(v),
       tipTitle: c => c.name, tipBody: c => [`Median: ${fmt.money(c.med)}`, `Sales: ${fmt.int(c.n)}`],
       endLabel: c => fmt.money(c.med),
+      ref: { x: App.median(valid.map(r => r.price)), label: `All cities: ${fmt.money(App.median(valid.map(r => r.price)))}` },
     });
+    App.figTable("c-q1", "Median sale price by city, valid prices", ["City", "Median sale price", "Sales"],
+      cities.map(c => ({ cells: [c.name, fmt.money(c.med), fmt.int(c.n)], hi: top.includes(c) })));
   }
 
   // ======================= Q2 =======================
@@ -129,9 +133,12 @@
             },
           }),
           endLabels: { datasetIndex: 1, mode: "right", labels: cities.map(c => fmt.signedPct(c.gap)), bold: cities.map((c, i) => hiIdx.has(i)) },
+          note: { datasetIndex: 2, index: cities.indexOf(t), text: `Largest sale: ${fmt.moneyShort(biggest)}` },
         },
       }),
     }));
+    App.figTable("c-q2", "Mean and median sale price by city, all rows", ["City", "Median", "Mean", "Gap"],
+      cities.map(c => ({ cells: [c.name, fmt.money(c.med), fmt.money(c.mean), fmt.signedPct(c.gap)], hi: top.includes(c) })));
   }
 
   // ======================= Q3 =======================
@@ -208,6 +215,9 @@
         }),
       };
     });
+    App.figTable("c-q3", "Rank by mean sale price, all rows and valid prices", ["City", "Rank, all rows", "Rank, valid prices", "Change"],
+      cities.slice().sort((a, b) => a.rankAll - b.rankAll).map(c => ({
+        cells: [c.name, String(c.rankAll), String(c.rankValid), c.moved ? `${c.moved > 0 ? "Up" : "Down"} ${Math.abs(c.moved)}` : "None"], hi: !!c.moved })));
   }
 
   // ======================= Q4 =======================
@@ -239,7 +249,14 @@
       tipTitle: a => a.name,
       tipBody: a => [`2024: ${fmt.money(a.m24)} (${fmt.sales(a.n24)})`, `2025: ${fmt.money(a.m25)} (${fmt.sales(a.n25)})`, `Change: ${fmt.signedPct(a.pct)}`],
       endLabel: a => fmt.signedPct(a.pct),
+      ref: (() => {
+        const a = App.median(valid.filter(r => r.year === 2024).map(r => r.price)), b = App.median(valid.filter(r => r.year === 2025).map(r => r.price));
+        const pct = (b - a) / a * 100;
+        return { x: pct, label: `All areas: ${fmt.signedPct(pct)}` };
+      })(),
     });
+    App.figTable("c-q4", "Median sale price in 2024 and 2025 by campus area", ["Campus area", "2024", "2025", "Change"],
+      areas.map(a => ({ cells: [a.short, fmt.money(a.m24), fmt.money(a.m25), fmt.signedPct(a.pct)], hi: top.includes(a) || a.pct < 0 })));
   }
 
   // ======================= Q5 =======================
@@ -263,7 +280,10 @@
       xScale: { min: 0 }, rightPad: 80,
       tipTitle: a => a.name, tipBody: a => [`Median: ${fmt.days(a.med)}`, `Sales with both dates: ${fmt.int(a.n)}`],
       endLabel: a => fmt.days(a.med),
+      ref: { x: App.median(withDom.map(r => r.dom)), label: `All areas: ${fmt.days(App.median(withDom.map(r => r.dom)))}` },
     });
+    App.figTable("c-q5", "Median days on market by campus area", ["Campus area", "Median days", "Sales with both dates"],
+      areas.map(a => ({ cells: [a.short, fmt.one(a.med), fmt.int(a.n)], hi: slow.includes(a) || fast.includes(a) })));
   }
 
   // ======================= Q6 =======================
@@ -279,6 +299,7 @@
     setHTML("q6-answer",
       `<p><strong>Highest tax burden:</strong> ${who(hi)}.</p><p><strong>Lowest:</strong> ${who(lo)}.</p>` +
       `<p>Each campus area's total annual tax divided by its total sale price, using the ${fmt.int(keep.length)} valid-price sales with a tax bill above $0 and under 10% of the price.</p>`);
+    const overall = App.sum(keep.map(r => r.tax)) / App.sum(keep.map(r => r.price)) * 100;
     const hiIdx = new Set(areas.map((a, i) => hi.includes(a) ? i : -1));
     const loIdx = new Set(areas.map((a, i) => lo.includes(a) ? i : -1));
     App.chart("c-q6", T => {
@@ -296,7 +317,7 @@
         options: App.baseOptions(T, {
           indexAxis: "y",
           interaction: { mode: "index", axis: "y", intersect: false },
-          layout: { padding: { right: 24 } },
+          layout: { padding: { right: 24, top: 24 } },
           scales: {
             x: App.axis(T, "Total annual tax ÷ total sale price (%)", { min: 0, suggestedMax: Math.max(...areas.map(a => a.pct)) * 1.18,
               ticks: { color: T.textSecondary, maxTicksLimit: 6, callback: v => fmt.one(v) + "%" } }),
@@ -312,10 +333,13 @@
               },
             }),
             endLabels: { datasetIndex: 1, offset: 12, labels: areas.map(a => fmt.pct2(a.pct)), bold: areas.map((a, i) => hiIdx.has(i) || loIdx.has(i)) },
+            refLine: { x: overall, label: `All areas: ${fmt.pct2(overall)}`, tone: "muted" },
           },
         }),
       };
     });
+    App.figTable("c-q6", "Tax burden by campus area", ["Campus area", "Tax burden", "Total tax", "Sales used"],
+      areas.map(a => ({ cells: [a.short, fmt.pct2(a.pct), fmt.money(a.tax), fmt.int(a.n)], hi: hi.includes(a) || lo.includes(a) })));
   }
 
   // ======================= Q7 =======================
@@ -337,6 +361,7 @@
       setHTML("q7-answer", `<p>No valid-price sales have exactly ${beds} bedrooms. Choose another number.</p>`);
       sizeBox("q7-box", 6);
       App.chartEmpty("c-q7", "No sales match this bedroom count.");
+      App.figTable("c-q7", "Median sale price by city", ["City", "Median sale price", "Sales"], []);
       return;
     }
     const low = App.best(cities, c => c.med, false);
@@ -356,7 +381,10 @@
       xScale: { min: 0 }, rightPad: App.narrow() ? 126 : 150,
       tipTitle: c => c.name, tipBody: c => [`Median: ${fmt.money(c.med)}`, `Sales: ${fmt.int(c.n)}`],
       endLabel: c => `${fmt.money(c.med)} · ${fmt.int(c.n)}`,
+      ref: { x: App.median(sel.map(r => r.price)), label: `All cities: ${fmt.money(App.median(sel.map(r => r.price)))}` },
     });
+    App.figTable("c-q7", `Median sale price of ${word} homes by city`, ["City", "Median sale price", "Sales"],
+      cities.map(c => ({ cells: [c.name, fmt.money(c.med), fmt.int(c.n)], hi: low.includes(c) })));
   };
 
   // ======================= Q8 =======================
@@ -390,6 +418,7 @@
     if (!sel.length) {
       setHTML("q8-answer", `<p>No sales between ${rangeText} have both a list and a contract date.${capNote} Try a wider range.</p>`);
       sizeBox("q8-box", 6);
+      App.figTable("c-q8", "Median days on market by city", ["City", "Median days", "Sales used"], []);
       return App.chartEmpty("c-q8", "No sales match this price range.");
     }
     const cities = [...App.groupBy(sel, "city")].map(([name, rs]) => ({ name, n: rs.length, med: App.median(rs.map(r => r.dom)) }))
@@ -411,7 +440,10 @@
       xScale: { min: 0 }, rightPad: App.narrow() ? 118 : 140,
       tipTitle: c => c.name, tipBody: c => [`Median: ${fmt.days(c.med)}`, `Sales used: ${fmt.int(c.n)}`],
       endLabel: c => `${fmt.one(c.med)} d · ${fmt.int(c.n)}`,
+      ref: { x: App.median(sel.map(r => r.dom)), label: `All cities: ${fmt.days(App.median(sel.map(r => r.dom)))}` },
     });
+    App.figTable("c-q8", "Median days on market by city for the selected price range", ["City", "Median days", "Sales used"],
+      cities.map(c => ({ cells: [c.name, fmt.one(c.med), fmt.int(c.n)], hi: fast.includes(c) })));
   };
 
   // ======================= Q9 =======================
@@ -487,6 +519,7 @@
     const bedWord = `at least ${fmt.int(minBeds)} ${minBeds === 1 ? "bedroom" : "bedrooms"}`;
     if (!sel.length) {
       setHTML("q10-answer", `<p>No sales in the ${esc(campus)} area cost ${fmt.money(budget)} or less with ${bedWord}.${capNote}${lowNote} Try a higher budget or fewer bedrooms.</p>`);
+      App.figTable("c-q10", "Qualifying sales by distance to campus", ["Miles to campus", "Sales"], []);
       return App.chartEmpty("c-q10", "No sales match these settings.");
     }
     const miles = sel.map(r => r.miles);
@@ -512,7 +545,7 @@
         }],
       },
       options: App.baseOptions(T, {
-        layout: { padding: { top: 6, right: 8 } },
+        layout: { padding: { top: 24, right: 8 } },
         scales: {
           x: App.axis(T, "Straight-line miles to campus", { type: "linear", min: 0, max: top, grid: { display: false },
             ticks: { color: T.textSecondary, stepSize: top > 10 ? 2 : 1, callback: v => fmt.int(v) } }),
@@ -528,6 +561,8 @@
         },
       }),
     }));
+    App.figTable("c-q10", "Qualifying sales by distance to campus", ["Miles to campus", "Sales"],
+      bins.map(b => ({ cells: [`${fmt.one(b.lo)} to ${fmt.one(b.hi)}`, fmt.int(b.n)], hi: med >= b.lo && med < b.hi })));
   };
 
   // ======================= P1 insight =======================
