@@ -44,9 +44,15 @@
   // ---------- Load and draw ----------
   async function start() {
     try {
-      const rows = await App.load();
+      const bar = $("loading-bar"), mb = b => (b / 1e6).toFixed(1);
+      const rows = await App.load((got, total) => {
+        if (total) { bar.classList.remove("indeterminate"); bar.style.width = Math.min(100, got / total * 100) + "%"; }
+        $("loading-text").textContent = total ? `Downloading the sales data: ${mb(got)} of ${mb(total)} MB` : `Downloading the sales data: ${mb(got)} MB`;
+      });
       App.rows = rows;
+      bar.classList.remove("indeterminate"); bar.style.width = "100%";
       $("loading-text").textContent = `Computing the answers from ${new Intl.NumberFormat("en-US").format(rows.length)} sales…`;
+      await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); // let the message paint
       // Wait (briefly) for the web fonts, so chart labels are measured in the right font.
       if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
       App.readURL();
@@ -55,13 +61,16 @@
       App.q7(); App.q8(); App.q9(); App.q10();
       App.renderExplore();
       App.writeURL();
-      $("loading").hidden = true;
+      const box = $("loading");
+      box.classList.add("done");
+      setTimeout(() => { box.hidden = true; }, 400);
       $("main").setAttribute("aria-busy", "false");
       if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
     } catch (err) {
       console.error(err);
       const box = $("loading");
       box.classList.add("error");
+      box.classList.remove("done");
       box.innerHTML = `Sorry, the data could not be loaded (${App.esc ? App.esc(err.message) : err.message}). Please reload the page.`;
     }
   }

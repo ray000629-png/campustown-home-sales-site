@@ -112,10 +112,29 @@
   };
   const num = s => (s === "" ? null : Number(s));
 
-  App.load = async () => {
+  // onProgress(bytesReceived, totalBytes or null) is called while the file downloads.
+  // The total is only known when the server sends the file uncompressed.
+  App.load = async onProgress => {
     const res = await fetch(App.CSV_URL);
     if (!res.ok) throw new Error("HTTP " + res.status);
-    const text = await res.text();
+    let text;
+    if (res.body && res.body.getReader && typeof TextDecoder !== "undefined") {
+      const len = Number(res.headers.get("content-length"));
+      const total = !res.headers.get("content-encoding") && len > 0 ? len : null;
+      const reader = res.body.getReader(), dec = new TextDecoder("utf-8"), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        got += value.length;
+        parts.push(dec.decode(value, { stream: true }));
+        if (onProgress) onProgress(got, total);
+      }
+      parts.push(dec.decode());
+      text = parts.join("");
+    } else {
+      text = await res.text();
+    }
     const table = App.parseCSV(text);
     const header = table.shift();
     const col = name => {
