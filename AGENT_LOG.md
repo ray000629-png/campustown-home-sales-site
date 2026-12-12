@@ -62,3 +62,14 @@ Copy this outline for each entry:
   - **Question layout:** on wide screens each question's text, controls and answer sit in a column beside its chart and stay in view while the chart scrolls.
   - **Footer:** links to every section.
 - **Checked or changed:** In screenshots the agent found that the Q9 City and Year controls had a large gap between them in the new side column, because an older sizing rule for those two fields stretched them. It fixed that. It re-ran the browser test of every control (no errors, and the shared link still reopens the same view) and checked that nothing scrolls sideways at phone, tablet and desktop width.
+
+## 2026-12-12: Design round 2, chart finish
+
+- **Asked:** "merged, and tell me whats the pros and cons for chart finish and control, and the dashboard" Then: "yes, do chart finish and controls" (chart finish is round 2; controls and details will be round 3)
+- **Agent produced:**
+  - **Context lines:** a dotted gray line on Q1, Q4, Q5, Q6, Q7 and Q8 for the overall value across all cities or areas (for example "All cities: $410,000"), computed from the same rows as the chart. Each line sits behind the bars, and its label sits above the plot.
+  - **Notes on the chart:** Q2 now labels the Athens mean with its largest sale ($81.51M). The note is hidden when the screen is too narrow for it.
+  - **Table view:** a "Show as a table" toggle under every chart except Q9, which already lists its months. Each table shows the exact numbers behind the chart, with the answer rows shaded.
+  - **Source line:** a source line under every chart.
+  - **Value labels:** a thin halo in the card color, so they stay readable where a line crosses them.
+- **Checked or changed:** The agent checked the four overall values ($410,000, +3.6%, 11.0 days, 1.13%) against a separate Python calculation, and all matched. In its first screenshots the new dotted lines ran through value labels such as "7.0 days". It moved the gray lines behind the bars and added the label halo. It re-ran the browser test of every control (no errors) and checked that nothing scrolls sideways at phone, tablet and desktop width, in light and dark mode.
