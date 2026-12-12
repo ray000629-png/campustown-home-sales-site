@@ -50,3 +50,15 @@ Copy this outline for each entry:
   - **Q1–Q10:** each with a written answer and a chart, using six chart types.
   - **Also:** the Insights section (P1 computed from the data, P2 drafted for me to rewrite), the Data and methods section, Chart.js and Leaflet saved in `vendor/`, and `scripts/check_answers.py`.
 - **Checked or changed:** The agent wrote `scripts/check_answers.py` first and compared every Q1–Q6 answer and several Q7–Q10 settings with the page. All matched, including a four-way tie for the fastest days on market in Q5 and a five-way tie in Q8 at the full price range. In phone screenshots it found the city table running off the screen, long city names cut off at the left of the charts, rotated axis labels, and the page growing wider than a 320-pixel screen. It fixed each and re-measured at 320, 375, 390 and 414 pixels wide. It could not load the CARTO map tiles from its own environment, so I need to check the map background on the live site.
+
+## 2026-12-12: Design round 1, type and layout
+
+- **Asked:** "yes, and give me the options on what the three designs" (the agent offered four design rounds; I picked "Type and layout" first)
+- **Agent produced:**
+  - **Type and spacing:** one size scale for type (display, section, question, card, body, small, caption, label) and one for spacing, used across the stylesheet.
+  - **Header:** a row of key facts (sales, cities, campus areas, sale-date range), all computed from the data.
+  - **Section labels:** numbered 01 to 05.
+  - **At a glance:** a strip of six tiles above Q1–Q6, each linking to its question.
+  - **Question layout:** on wide screens each question's text, controls and answer sit in a column beside its chart and stay in view while the chart scrolls.
+  - **Footer:** links to every section.
+- **Checked or changed:** In screenshots the agent found that the Q9 City and Year controls had a large gap between them in the new side column, because an older sizing rule for those two fields stretched them. It fixed that. It re-ran the browser test of every control (no errors, and the shared link still reopens the same view) and checked that nothing scrolls sideways at phone, tablet and desktop width.
