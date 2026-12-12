@@ -5,3 +5,7 @@ Scripts that make data files for the site go here. An example is a script that w
 If the site reads a file that a script made, commit both the script and the file it makes. Say in the main README how to run the script, so anyone can rerun it and get the same file.
 
 Unless you switch to a framework that needs a build step (and update `.github/workflows/pages.yml` to match), the site must work as committed: GitHub Pages publishes the files as they are.
+
+## Scripts in this folder
+
+- `check_answers.py` recomputes the answers to Q1–Q6, and a few sample Q7–Q10 settings, from `data/college_town_home_sales.csv` with the Python standard library, so the website's numbers can be checked a second way. It prints the results and writes no files. Run it with `python3 scripts/check_answers.py`.
