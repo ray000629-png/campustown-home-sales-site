@@ -73,3 +73,16 @@ Copy this outline for each entry:
   - **Source line:** a source line under every chart.
   - **Value labels:** a thin halo in the card color, so they stay readable where a line crosses them.
 - **Checked or changed:** The agent checked the four overall values ($410,000, +3.6%, 11.0 days, 1.13%) against a separate Python calculation, and all matched. In its first screenshots the new dotted lines ran through value labels such as "7.0 days". It moved the gray lines behind the bars and added the label halo. It re-ran the browser test of every control (no errors) and checked that nothing scrolls sideways at phone, tablet and desktop width, in light and dark mode.
+
+## 2026-12-12: Design round 3, controls and details
+
+- **Asked:** "merged, go ahead with round 3"
+- **Agent produced:**
+  - **Filter chips:** under the summary line, one removable chip for each filter that is on (for example "Sold in 2025 ×"). Removing a chip updates the controls, the results and the page address.
+  - **Slider bubbles:** above both living-area handles, showing their values. When the handles are close together, they share one bubble.
+  - **Map:** a legend (selected city, matches the filters, outside the selection, circle size). The map now leaves room for the legend so no circle hides behind it.
+  - **Map keyboard use:** every city circle is now a button you can reach with Tab, filter with Enter or Space, and hear named by a screen reader.
+  - **Loading:** a progress bar with the megabytes downloaded, shimmering placeholders for the key numbers, and a short fade when the page is ready.
+  - **Tab:** a house icon and a sentence-case tab title.
+  - **Wording:** the same names for the same things everywhere ("Median sale price", "Median living area", "Median price per sq ft").
+- **Checked or changed:** The agent pressed Tab through the whole page in light and dark mode and checked that each stop shows a focus ring. Every one did except the map circles: Leaflet let you Tab to them, but they showed no ring and did nothing on Enter. It fixed that, then found that choosing a city with Enter lost keyboard focus, because the map moves the selected circle to the front. It fixed that too. It also saw a city tooltip cut off at the top edge of the map and moved tooltips to the side. It removed every chip in turn with the mouse and keyboard and checked the address and focus each time. It re-ran the browser test of every control (no errors) and checked that nothing scrolls sideways at 320, 360, 375, 414, 820 and 1280 pixels wide.

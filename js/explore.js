@@ -153,6 +153,15 @@
     const a = Math.min(lo, hi), b = Math.max(lo, hi);
     $("area-fill").style.left = (a / AREA_MAX * 100) + "%";
     $("area-fill").style.right = (100 - b / AREA_MAX * 100) + "%";
+    // Value bubbles above the two handles; when the handles are close they share one bubble.
+    const bl = $("area-bubble-lo"), bh = $("area-bubble-hi");
+    const loTxt = fmt.int(lo), hiTxt = amax === null ? "No limit" : fmt.int(hi);
+    const close = (hi - lo) / AREA_MAX < 0.18;
+    bl.textContent = close ? `${loTxt} – ${hiTxt}` : loTxt;
+    bl.style.left = ((close ? (lo + hi) / 2 : lo) / AREA_MAX * 100) + "%";
+    bh.textContent = hiTxt;
+    bh.style.left = (hi / AREA_MAX * 100) + "%";
+    bh.hidden = close;
     $("f-amin-range").setAttribute("aria-valuetext", fmt.int(lo) + " square feet");
     $("f-amax-range").setAttribute("aria-valuetext", amax === null ? "No upper limit" : fmt.int(hi) + " square feet");
     const bad = amax !== null && amin > amax;
@@ -260,18 +269,32 @@
       const lat = App.median(rs.map(r => r.lat)), lng = App.median(rs.map(r => r.lng));
       pts.push([lat, lng]);
       const m = L.circleMarker([lat, lng], { radius: 8, weight: 2, fillOpacity: 0.85, bubblingMouseEvents: false });
-      m.bindTooltip("", { className: "map-tip", direction: "top", offset: [0, -6] });
-      m.on("click", () => {
+      m.bindTooltip("", { className: "map-tip", direction: "auto", offset: [8, 0] });
+      const toggle = () => {
         if (state.city === city) state.city = "";
         else { state.city = city; state.campus = App.cityCampus.get(city); }
         $("f-campus").value = state.campus; cityOptions(); $("f-city").value = state.city;
         changed();
-      });
+      };
+      m.on("click", toggle);
+      m.toggleCity = toggle;
       m.addTo(map);
       markers.set(city, m);
     }
-    map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] });
-    App.fitMap = () => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), { padding: [24, 24] }); };
+    const legend = L.control({ position: "bottomleft" });
+    legend.onAdd = () => {
+      const d = L.DomUtil.create("div", "map-legend");
+      d.innerHTML = '<span class="lg"><i class="sw sw-sel"></i>Selected city</span>' +
+        '<span class="lg"><i class="sw sw-on"></i>Matches the filters</span>' +
+        '<span class="lg"><i class="sw sw-off"></i>Outside the selection or no sales</span>' +
+        '<span class="lg lg-size"><i class="sw sw-s"></i><i class="sw sw-l"></i>Bigger circle = more sales</span>';
+      return d;
+    };
+    legend.addTo(map);
+    // Leave room at the bottom for the legend, so no circle hides behind it.
+    const fit = () => map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [24, 24], paddingBottomRight: [24, 24 + legend.getContainer().offsetHeight] });
+    fit();
+    App.fitMap = () => { map.invalidateSize(); fit(); };
   }
 
   App.updateMapTheme = () => {
@@ -286,6 +309,7 @@
     const base = App.rows.filter(r => matchesNonPlace(r, f));
     const byCity = App.groupBy(base, "city");
     const maxN = Math.max(1, ...[...byCity.values()].map(v => v.length));
+    const focused = document.activeElement; // bringToFront moves a circle and would drop keyboard focus
     for (const [city, m] of markers) {
       const rs = byCity.get(city) || [];
       const s = summarize(rs);
@@ -300,8 +324,22 @@
         fillOpacity: dim ? 0.55 : 0.9,
       });
       if (selected) m.bringToFront();
+      const el = m.getElement(); // only exists once the map has drawn
+      if (el && !el.hasAttribute("tabindex")) {
+        // Keyboard: each circle is a button you can Tab to and press Enter or Space on.
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("role", "button");
+        el.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); m.toggleCity(); }
+        });
+      }
+      if (el) {
+        el.setAttribute("aria-label", `${city}: ${rs.length ? `median ${fmt.money(s.medPrice)}, ${fmt.sales(rs.length)}` : "no sales match the filters"}`);
+        el.setAttribute("aria-pressed", selected ? "true" : "false");
+      }
       m.setTooltipContent(`<strong>${esc(city)}</strong><br>${rs.length ? `Median ${fmt.money(s.medPrice)} · ${fmt.sales(rs.length)}` : "No sales match the filters"}<br><span style="opacity:.8">${selected ? "Click to clear" : "Click to filter to this city"}</span>`);
     }
+    if (focused && focused !== document.activeElement && focused.closest && focused.closest("#map")) focused.focus({ preventScroll: true });
   }
 
   // ---------- Table ----------
@@ -353,7 +391,7 @@
       <td class="num col-ppsf">${c.medPpsf === null ? dash : fmt.money(c.medPpsf)}</td></tr>`).join("")
       : `<tr><td colspan="7">No sales match these filters.</td></tr>`;
     $("table-note").textContent = list.length
-      ? `${fmt.int(list.length)} ${list.length === 1 ? "city" : "cities"}. Days on market counts only sales with both a list and a contract date; living area and price per square foot count only sales with a living area above 0. On a phone, the campus area, square feet and price per square foot columns are hidden, and “Median” and “Days” are the median sale price and median days on market.`
+      ? `${fmt.int(list.length)} ${list.length === 1 ? "city" : "cities"}. Days on market counts only sales with both a list and a contract date; living area and price per sq ft count only sales with a living area above 0. On a phone, the campus area, living area and price per sq ft columns are hidden, and “Median” and “Days” are the median sale price and median days on market.`
       : "";
   }
 
@@ -453,8 +491,37 @@
     const badPrice = state.pmin !== "" && state.pmax !== "" && Number(state.pmin) > Number(state.pmax);
     $("f-pmin").classList.toggle("invalid", badPrice);
     $("f-pmax").classList.toggle("invalid", badPrice);
-    return `Showing <strong>${fmt.int(n)}</strong> of ${fmt.int(totalValid)} valid-price sales` + (bits.length ? `: ${bits.map(esc).join(" · ")}.` : ". No filters are on.") +
+    return `Showing <strong>${fmt.int(n)}</strong> of ${fmt.int(totalValid)} valid-price sales` + (bits.length ? `: <span class="sr-only">${bits.map(esc).join(", ")}.</span>` : ". No filters are on.") +
       (badPrice ? " The minimum price is above the maximum." : "");
+  }
+
+  // ---------- Filter chips: one removable chip for each filter that is on ----------
+  const CHIP_X = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  function chipList() {
+    const f = filterParts();
+    const out = [];
+    if (state.campus) out.push({ id: "campus", text: App.shortCampus(state.campus) + " campus area", clear: () => { state.campus = ""; state.city = ""; } });
+    if (state.city) out.push({ id: "city", text: state.city, clear: () => { state.city = ""; } });
+    if (state.year) out.push({ id: "year", text: "Sold in " + state.year, clear: () => { state.year = ""; } });
+    if (state.beds) out.push({ id: "beds", text: state.beds === "6+" ? "6 or more bedrooms" : `${state.beds} ${state.beds === "1" ? "bedroom" : "bedrooms"}`, clear: () => { state.beds = ""; } });
+    if (state.pmin !== "" || state.pmax !== "") out.push({ id: "price", text: `${fmt.money(f.lo)} to ${fmt.money(f.hi)}`, clear: () => { state.pmin = ""; state.pmax = ""; } });
+    if (f.areaOn) out.push({ id: "area", text: `${fmt.int(f.amin)} to ${f.amax === null ? "any" : fmt.int(f.amax)} sq ft`, clear: () => { state.amin = "0"; state.amax = ""; } });
+    if (state.bsmt !== "any") out.push({ id: "bsmt", text: state.bsmt === "unknown" ? "Basement unknown" : state.bsmt === "yes" ? "With a basement" : "No basement", clear: () => { state.bsmt = "any"; } });
+    return out;
+  }
+  function renderChips() {
+    const ul = $("filter-chips");
+    const list = chipList();
+    ul.hidden = !list.length;
+    ul.innerHTML = list.map(c => `<li><button type="button" class="chip" data-chip="${c.id}" aria-label="Remove filter: ${esc(c.text)}">` +
+      `<span>${esc(c.text)}</span>${CHIP_X}</button></li>`).join("");
+    ul.querySelectorAll("button").forEach((btn, i) => btn.addEventListener("click", () => {
+      list[i].clear();
+      App.syncControlsFromState(); changed();
+      // Keep keyboard focus in the chip row: on the chip that took this one's place, else the last one, else Reset.
+      const left = $("filter-chips").querySelectorAll("button");
+      (left[Math.min(i, left.length - 1)] || $("reset-filters")).focus();
+    }));
   }
 
   // ---------- Render ----------
@@ -464,6 +531,7 @@
     const rows = App.rows.filter(r => matchesNonPlace(r, f) && matchesPlace(r));
     const s = summarize(rows);
     $("filter-summary").innerHTML = summaryText(rows.length, totalValid);
+    renderChips();
     $("explore-empty").hidden = rows.length > 0;
     renderKpis(rows, s, totalValid);
     renderTrend(rows);

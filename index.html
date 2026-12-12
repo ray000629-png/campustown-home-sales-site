@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-Town Home Sales: Prices, Speed and Taxes in 18 College Towns</title>
+  <title>College-town home sales: prices, speed and taxes in 18 college towns</title>
   <meta name="description" content="An interactive report on 35,442 home sales around 11 university campuses: prices, days on market, tax burden and more.">
-  <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
-  <link rel="icon" href="data:,">
+  <!-- Tab icon: a white house on the site's blue, drawn inline so there is no extra file -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M16 7 6 15.5h3V25h5.5v-6h3v6H23v-9.5h3z' fill='%23fff'/%3E%3Ccircle cx='24' cy='9' r='3.2' fill='%23ef8a3e'/%3E%3C/svg%3E">
   <script>
     // Apply a saved light/dark choice before the page draws, so it never flashes the wrong theme.
     // With nothing saved, no data-theme is set and the CSS follows the system setting.
@@ -52,7 +52,7 @@
   </nav>
 
   <div class="wrap">
-    <p class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Loading the sales data (about 9 MB)…</span></p>
+    <div class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><div class="loading-body"><span id="loading-text">Loading the sales data (about 9 MB)…</span><span class="loading-track" aria-hidden="true"><span class="loading-bar indeterminate" id="loading-bar"></span></span></div></div>
   </div>
 
   <main id="main" class="wrap" aria-busy="true">
@@ -105,6 +105,8 @@
               <div class="dual-track"><div class="dual-fill" id="area-fill"></div></div>
               <input type="range" id="f-amin-range" min="0" max="8000" step="50" value="0" aria-label="Minimum living area, slider">
               <input type="range" id="f-amax-range" min="0" max="8000" step="50" value="8000" aria-label="Maximum living area, slider">
+              <output class="range-bubble" id="area-bubble-lo" for="f-amin-range" aria-hidden="true">0</output>
+              <output class="range-bubble" id="area-bubble-hi" for="f-amax-range" aria-hidden="true">No limit</output>
             </div>
             <div class="pair">
               <input type="number" id="f-amin" name="amin" inputmode="numeric" min="0" step="50" value="0" aria-label="Minimum living area in square feet">
@@ -125,7 +127,10 @@
           </fieldset>
         </div>
         <div class="filter-actions">
-          <p class="filter-summary" id="filter-summary" aria-live="polite"></p>
+          <div class="filter-status">
+            <p class="filter-summary" id="filter-summary" aria-live="polite"></p>
+            <ul class="chips" id="filter-chips" aria-label="Filters that are on. Select one to remove it."></ul>
+          </div>
           <div class="buttons">
             <button type="button" class="btn btn-ghost" id="reset-filters">Reset filters</button>
             <button type="button" class="btn" id="copy-link"><svg aria-hidden="true" viewBox="0 0 24 24" class="btn-icon"><path d="M10 14a5 5 0 0 0 7.07 0l3.54-3.54a5 5 0 0 0-7.07-7.07L12 4.93M14 10a5 5 0 0 0-7.07 0L3.39 13.54a5 5 0 0 0 7.07 7.07L12 19.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Copy link to this view</button>
@@ -146,9 +151,9 @@
         <section class="card" aria-labelledby="map-title">
           <div class="card-head">
             <h3 id="map-title">Map of the <span data-fill="cities">18</span> cities</h3>
-            <p>Each circle sits at the median location of a city's sales and is sized by the number of filtered sales. Click a city to filter the whole section to it; click it again to clear.</p>
+            <p>Each circle sits at the median location of a city's sales and is sized by the number of filtered sales. Click a city (or Tab to it and press Enter) to filter the whole section to it; click it again to clear.</p>
           </div>
-          <div class="map" id="map" role="application" aria-label="Map of cities. Use the City filter above for keyboard access."></div>
+          <div class="map" id="map" role="group" aria-label="Map of cities. Press Tab to move between cities, and Enter to filter to one or clear it."></div>
         </section>
         <section class="card" aria-labelledby="trend-title">
           <div class="card-head">
@@ -191,10 +196,10 @@
                 <th scope="col" data-key="name" data-type="text"><button type="button">City</button></th>
                 <th scope="col" data-key="campusShort" data-type="text" class="col-campus"><button type="button">Campus area</button></th>
                 <th scope="col" data-key="n" class="num"><button type="button">Sales</button></th>
-                <th scope="col" data-key="medPrice" class="num"><button type="button"><span class="lbl-long">Median price</span><span class="lbl-short">Median</span></button></th>
+                <th scope="col" data-key="medPrice" class="num"><button type="button"><span class="lbl-long">Median sale price</span><span class="lbl-short">Median</span></button></th>
                 <th scope="col" data-key="medDom" class="num"><button type="button"><span class="lbl-long">Median days on market</span><span class="lbl-short">Days</span></button></th>
-                <th scope="col" data-key="medArea" class="num col-area"><button type="button">Median sq ft</button></th>
-                <th scope="col" data-key="medPpsf" class="num col-ppsf"><button type="button">Median $/sq ft</button></th>
+                <th scope="col" data-key="medArea" class="num col-area"><button type="button">Median living area</button></th>
+                <th scope="col" data-key="medPpsf" class="num col-ppsf"><button type="button">Median price per sq ft</button></th>
               </tr>
             </thead>
             <tbody></tbody>
