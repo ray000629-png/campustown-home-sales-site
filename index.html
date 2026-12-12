@@ -6,6 +6,14 @@
   <title>College-town Home Sales: Price Report</title>
   <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
   <link rel="icon" href="data:,">
+  <script>
+    // Apply a saved light/dark choice before the page draws, so it never flashes the wrong theme.
+    // With nothing saved, no data-theme is set and the CSS follows the system setting.
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -95,6 +103,27 @@
 
     /* Header band */
     .hero { background: var(--hero-bg); color: var(--hero-text); padding: 3.5rem 0 3rem; }
+    .hero .wrap { position: relative; }
+    .theme-toggle {
+      position: absolute;
+      top: -2rem;
+      right: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--hero-text);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .theme-toggle:hover { background: rgba(255, 255, 255, 0.18); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--hero-eyebrow); outline-offset: 2px; }
+    .theme-toggle .icon { font-size: 1rem; line-height: 1; }
     .eyebrow {
       margin: 0 0 0.75rem;
       font-size: 0.75rem;
@@ -252,6 +281,7 @@
 
     @media (max-width: 40rem) {
       .hero { padding: 2.5rem 0 2.25rem; }
+      .theme-toggle { position: static; display: flex; width: max-content; margin: -1rem 0 1rem auto; }
     }
     @media (max-width: 30rem) {
       /* Narrow screens: city name above its bar, so names are never cut off. */
@@ -274,6 +304,9 @@
 <body>
   <header class="hero">
     <div class="wrap">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">
+        <span class="icon" aria-hidden="true">☾</span><span class="text">Dark</span>
+      </button>
       <p class="eyebrow">College-town home sales · Report</p>
       <h1>Home prices in 18 college towns</h1>
       <p class="lede" id="lede">Two questions about sale prices, answered from the full list of sales in the dataset. Every number on this page is computed in your browser from data/college_town_home_sales.csv.</p>
@@ -546,6 +579,30 @@
         document.getElementById("status").innerHTML =
           `<span class="error">Could not load or read ${CSV_URL} (${esc(err.message)}).</span>`;
       });
+  </script>
+  <script>
+    // Light/dark toggle. The button names the mode it switches to.
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById("theme-toggle");
+      const system = window.matchMedia("(prefers-color-scheme: dark)");
+      const current = () => root.dataset.theme || (system.matches ? "dark" : "light");
+      function update() {
+        const next = current() === "dark" ? "light" : "dark";
+        btn.setAttribute("aria-label", `Switch to ${next} mode`);
+        btn.querySelector(".icon").textContent = next === "dark" ? "☾" : "☀";
+        btn.querySelector(".text").textContent = next === "dark" ? "Dark" : "Light";
+      }
+      btn.addEventListener("click", () => {
+        const next = current() === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        update();
+      });
+      // With nothing saved, keep the button right if the system setting changes.
+      system.addEventListener("change", update);
+      update();
+    })();
   </script>
 </body>
 </html>
