@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>College-town Home Sales: Price Report</title>
+  <title>College-Town Home Sales: Prices, Speed and Taxes in 18 College Towns</title>
+  <meta name="description" content="An interactive report on 35,442 home sales around 11 university campuses: prices, days on market, tax burden and more.">
   <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
   <link rel="icon" href="data:,">
   <script>
@@ -14,595 +15,441 @@
       if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
     } catch (e) {}
   </script>
-  <style>
-    :root {
-      color-scheme: light;
-      --page: #f4f5f8;
-      --card: #ffffff;
-      --card-border: #e3e5ec;
-      --card-head: #eef0f5;
-      --text-primary: #12162a;
-      --text-secondary: #4d5168;
-      --text-muted: #6c7088;
-      --rule: #e8eaf0;
-      --hero-bg: #1d2350;
-      --hero-text: #ffffff;
-      --hero-sub: #ccd1f0;
-      --hero-eyebrow: #f2c46d;
-      --note-bg: #fdf6e7;
-      --note-border: #d99a1e;
-      --note-text: #4a3a12;
-      --bar: #2a78d6;
-      --bar-hover: #1c5cab;
-      --mean: #c45a10;
-      --tooltip-bg: #12162a;
-      --tooltip-text: #ffffff;
-      --shadow: 0 1px 2px rgba(18, 22, 42, 0.05), 0 4px 16px rgba(18, 22, 42, 0.04);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        color-scheme: dark;
-        --page: #131420;
-        --card: #1c1d2b;
-        --card-border: #2e3044;
-        --card-head: #24263a;
-        --text-primary: #eef0f8;
-        --text-secondary: #c0c3d6;
-        --text-muted: #9a9db3;
-        --rule: #2c2e42;
-        --hero-bg: #0d1030;
-        --hero-text: #ffffff;
-        --hero-sub: #b8bde3;
-        --hero-eyebrow: #f2c46d;
-        --note-bg: #2a2416;
-        --note-border: #d99a1e;
-        --note-text: #f1e2bf;
-        --bar: #3987e5;
-        --bar-hover: #6da7ec;
-      --mean: #f0883e;
-        --mean: #f0883e;
-        --tooltip-bg: #eef0f8;
-        --tooltip-text: #131420;
-        --shadow: none;
-      }
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --page: #131420;
-      --card: #1c1d2b;
-      --card-border: #2e3044;
-      --card-head: #24263a;
-      --text-primary: #eef0f8;
-      --text-secondary: #c0c3d6;
-      --text-muted: #9a9db3;
-      --rule: #2c2e42;
-      --hero-bg: #0d1030;
-      --hero-text: #ffffff;
-      --hero-sub: #b8bde3;
-      --hero-eyebrow: #f2c46d;
-      --note-bg: #2a2416;
-      --note-border: #d99a1e;
-      --note-text: #f1e2bf;
-      --bar: #3987e5;
-      --bar-hover: #6da7ec;
-      --mean: #f0883e;
-      --tooltip-bg: #eef0f8;
-      --tooltip-text: #131420;
-      --shadow: none;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      line-height: 1.5;
-      background: var(--page);
-      color: var(--text-primary);
-    }
-    .wrap { max-width: 60rem; margin: 0 auto; padding: 0 1rem; }
-
-    /* Header band */
-    .hero { background: var(--hero-bg); color: var(--hero-text); padding: 3.5rem 0 3rem; }
-    .hero .wrap { position: relative; }
-    .theme-toggle {
-      position: absolute;
-      top: -2rem;
-      right: 1rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.4rem 0.8rem;
-      font: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: var(--hero-text);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    .theme-toggle:hover { background: rgba(255, 255, 255, 0.18); }
-    .theme-toggle:focus-visible { outline: 2px solid var(--hero-eyebrow); outline-offset: 2px; }
-    .theme-toggle .icon { font-size: 1rem; line-height: 1; }
-    .eyebrow {
-      margin: 0 0 0.75rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--hero-eyebrow);
-    }
-    .hero h1 {
-      margin: 0 0 1rem;
-      max-width: 18ch;
-      font-size: clamp(2.25rem, 6vw, 3.75rem);
-      line-height: 1.08;
-      letter-spacing: -0.01em;
-    }
-    .hero .lede { margin: 0; max-width: 36rem; font-size: 1.0625rem; color: var(--hero-sub); }
-
-    main.wrap { padding-top: 2rem; padding-bottom: 1rem; }
-
-    /* Price rule callout */
-    .rule-note {
-      margin: 0 0 1.75rem;
-      padding: 0.875rem 1rem;
-      background: var(--note-bg);
-      color: var(--note-text);
-      border-left: 4px solid var(--note-border);
-      border-radius: 6px;
-      font-size: 0.9375rem;
-    }
-
-    /* Cards */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-      margin: 0 0 1.5rem;
-      overflow: hidden;
-    }
-    .card-head { padding: 1rem 1.25rem 0; }
-    .card-head h3 { margin: 0; font-size: 1.0625rem; }
-    .card-head p { margin: 0.25rem 0 0; font-size: 0.875rem; color: var(--text-secondary); }
-    .section-note { margin: 0 0 0.75rem; color: var(--text-secondary); font-size: 0.9375rem; }
-
-    /* Bar chart */
-    .chart-body { padding: 1rem 1.25rem 1.25rem; }
-    .chart { list-style: none; margin: 0; padding: 0; position: relative; }
-    .chart li {
-      display: grid;
-      grid-template-columns: minmax(7rem, 11rem) 1fr;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 3px 0;
-      font-size: 0.875rem;
-    }
-    .chart .label { text-align: right; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chart .track { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
-    .chart .bar { height: 18px; background: var(--bar); border-radius: 0 4px 4px 0; flex: none; }
-    .chart li:hover .bar, .chart li:focus .bar { background: var(--bar-hover); }
-    .chart li:focus { outline: 2px solid var(--bar); outline-offset: 2px; border-radius: 2px; }
-    .chart .value { color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .tooltip {
-      position: absolute;
-      pointer-events: none;
-      background: var(--tooltip-bg);
-      color: var(--tooltip-text);
-      font-size: 0.8125rem;
-      padding: 0.375rem 0.5rem;
-      border-radius: 4px;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.1s;
-    }
-    .tooltip.show { opacity: 1; }
-
-
-    /* Question sections */
-    .question { margin: 0 0 2.5rem; }
-    .q-label {
-      margin: 0 0 0.25rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-    .question > h2 { margin: 0 0 0.75rem; font-size: 1.375rem; line-height: 1.25; }
-    .answer {
-      margin: 0 0 1rem;
-      padding: 1rem 1.25rem;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-left: 4px solid var(--bar);
-      border-radius: 8px;
-      box-shadow: var(--shadow);
-    }
-    .answer p { margin: 0 0 0.5rem; }
-    .answer p:last-child { margin-bottom: 0; }
-
-    /* Mean vs median dot chart */
-    .legend { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
-    .legend .key { display: inline-flex; align-items: center; gap: 0.375rem; }
-    .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-    .swatch.median { background: var(--bar); }
-    .swatch.mean { background: var(--mean); }
-    .dots { list-style: none; margin: 0; padding: 0; position: relative; }
-    .dots li {
-      display: grid;
-      grid-template-columns: minmax(7rem, 11rem) 1fr 4rem;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 3px 0;
-      font-size: 0.875rem;
-    }
-    .dots li.axis-row { padding-top: 0.25rem; }
-    .dots .label { text-align: right; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dots .plot { position: relative; height: 18px; }
-    .dots .plot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--rule); }
-    .dots .link { position: absolute; top: calc(50% - 1.5px); height: 3px; background: var(--text-muted); opacity: 0.5; }
-    .dots .dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--card); box-sizing: content-box; }
-    .dots .dot.median { background: var(--bar); }
-    .dots .dot.mean { background: var(--mean); }
-    .dots .gap { text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-    .dots li.top .label, .dots li.top .gap { color: var(--text-primary); font-weight: 700; }
-    .dots li:focus { outline: 2px solid var(--bar); outline-offset: 2px; border-radius: 2px; }
-    .dots li.head { font-size: 0.75rem; color: var(--text-muted); padding-bottom: 0.25rem; }
-    .dots li.head .gap { color: var(--text-muted); }
-    .axis { position: relative; height: 1.25rem; font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-    .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-    .axis span:first-child { transform: none; }
-    td.top { font-weight: 700; }
-
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; font-size: 0.9375rem; }
-    caption { text-align: left; padding: 0.875rem 1.25rem; font-size: 0.875rem; color: var(--text-secondary); }
-    th, td { padding: 0.75rem 1.25rem; border-bottom: 1px solid var(--rule); }
-    tbody tr:last-child td { border-bottom: 0; }
-    thead th {
-      background: var(--card-head);
-      text-align: left;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-    }
-    td.rank { color: var(--text-muted); width: 4rem; font-variant-numeric: tabular-nums; }
-    td.city { font-weight: 600; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    .error { display: inline-block; border-left: 4px solid var(--note-border); padding-left: 0.75rem; color: var(--text-primary); }
-
-    footer { padding: 1rem 0 3rem; font-size: 0.875rem; color: var(--text-muted); }
-    footer p { margin: 0 0 0.5rem; }
-
-    @media (max-width: 40rem) {
-      .hero { padding: 2.5rem 0 2.25rem; }
-      .theme-toggle { position: static; display: flex; width: max-content; margin: -1rem 0 1rem auto; }
-    }
-    @media (max-width: 30rem) {
-      /* Narrow screens: city name above its bar, so names are never cut off. */
-      .chart li { grid-template-columns: 1fr; gap: 2px; padding: 4px 0; }
-      .chart .label, .dots .label { text-align: left; }
-      .dots li { grid-template-columns: 1fr 3.5rem; gap: 2px 0.5rem; }
-      .dots .label { grid-column: 1 / -1; }
-      .dots li.head .label, .dots li.axis-row .label { display: none; }
-      table { font-size: 0.875rem; }
-      #q2-table th:nth-child(2), #q2-table td:nth-child(2) { display: none; }
-      th, td { padding: 0.625rem 0.375rem; }
-      thead th { font-size: 0.6875rem; letter-spacing: 0.03em; }
-      caption, .card-head, .chart-body { padding-left: 0.75rem; padding-right: 0.75rem; }
-      td.rank { width: 2rem; }
-      th:first-child, td:first-child { padding-left: 0.75rem; }
-      th:last-child, td:last-child { padding-right: 0.75rem; }
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
   <header class="hero">
     <div class="wrap">
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">
         <span class="icon" aria-hidden="true">☾</span><span class="text">Dark</span>
       </button>
-      <p class="eyebrow">College-town home sales · Report</p>
-      <h1>Home prices in 18 college towns</h1>
-      <p class="lede" id="lede">Two questions about sale prices, answered from the full list of sales in the dataset. Every number on this page is computed in your browser from data/college_town_home_sales.csv.</p>
+      <p class="eyebrow">College-town home sales · Interactive report</p>
+      <h1>What homes cost, and how fast they sell, in 18 college towns</h1>
+      <p class="lede">Ten questions about <span data-fill="total-rows">…</span> home sales around 11 university campuses, answered from the raw data in your browser. Use the filters to explore, or jump straight to the answers.</p>
     </div>
   </header>
 
-  <main class="wrap">
-    <p class="rule-note" id="status">Loading the 9 MB data file and computing the answers…</p>
+  <nav class="toc" aria-label="Sections">
+    <div class="wrap toc-inner">
+      <a href="#explore">Explore</a>
+      <a href="#fixed-questions">Q1–Q6</a>
+      <a href="#interactive-questions">Q7–Q10</a>
+      <a href="#insights">Insights</a>
+      <a href="#methods">Data and methods</a>
+    </div>
+  </nav>
 
-    <!-- Q1 -->
-    <section class="question" aria-labelledby="q1-title">
-      <p class="q-label">Question 1</p>
-      <h2 id="q1-title">Which city has the highest median sale price?</h2>
-      <div class="answer" id="q1-answer"><p>Loading…</p></div>
+  <div class="wrap">
+    <p class="loading" id="loading" role="status"><span class="spinner" aria-hidden="true"></span><span id="loading-text">Loading the sales data (about 9 MB)…</span></p>
+  </div>
 
-      <section class="card" aria-labelledby="q1-chart-title">
-        <div class="card-head">
-          <h3 id="q1-chart-title" class="chart-title">Median sale price by city, valid prices only</h3>
-          <p id="q1-chart-sub">Highest first.</p>
+  <main id="main" class="wrap" aria-busy="true">
+
+    <!-- ============================ EXPLORE ============================ -->
+    <section id="explore" class="section" aria-labelledby="explore-title">
+      <div class="section-head">
+        <p class="kicker">Explore</p>
+        <h2 id="explore-title">Filter the sales</h2>
+        <p class="section-intro">Every chart, number and table in this section follows the filters. Only sales with a valid price ($10,000 to $5,000,000) are included. The filters are saved in the page address, so you can copy the link to share this exact view.</p>
+      </div>
+
+      <form class="filters card" id="filters" aria-label="Filters" novalidate>
+        <div class="filter-grid">
+          <label class="field">
+            <span class="field-label">Campus area</span>
+            <span class="select"><select id="f-campus" name="campus"><option value="">All campus areas</option></select></span>
+          </label>
+          <label class="field">
+            <span class="field-label">City</span>
+            <span class="select"><select id="f-city" name="city"><option value="">All cities</option></select></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Year of sale</span>
+            <span class="select"><select id="f-year" name="year"><option value="">All years</option></select></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Bedrooms</span>
+            <span class="select"><select id="f-beds" name="beds">
+              <option value="">Any</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6+">6 or more</option>
+            </select></span>
+          </label>
+          <fieldset class="field field-pair">
+            <legend class="field-label">Sale price (USD)</legend>
+            <div class="pair">
+              <input type="number" id="f-pmin" name="pmin" inputmode="numeric" min="0" step="1000" placeholder="10,000" aria-label="Minimum sale price">
+              <span class="pair-sep" aria-hidden="true">to</span>
+              <input type="number" id="f-pmax" name="pmax" inputmode="numeric" min="0" step="1000" placeholder="5,000,000" aria-label="Maximum sale price">
+            </div>
+          </fieldset>
+          <fieldset class="field field-range">
+            <legend class="field-label">Living area (sq ft)</legend>
+            <div class="dual-range" id="area-range">
+              <div class="dual-track"><div class="dual-fill" id="area-fill"></div></div>
+              <input type="range" id="f-amin-range" min="0" max="8000" step="50" value="0" aria-label="Minimum living area, slider">
+              <input type="range" id="f-amax-range" min="0" max="8000" step="50" value="8000" aria-label="Maximum living area, slider">
+            </div>
+            <div class="pair">
+              <input type="number" id="f-amin" name="amin" inputmode="numeric" min="0" step="50" value="0" aria-label="Minimum living area in square feet">
+              <span class="pair-sep" aria-hidden="true">to</span>
+              <input type="number" id="f-amax" name="amax" inputmode="numeric" min="0" step="50" placeholder="No limit" aria-label="Maximum living area in square feet">
+            </div>
+            <p class="field-hint" id="area-hint">Full range: every sale, including ones with no living area recorded.</p>
+          </fieldset>
+          <fieldset class="field field-seg">
+            <legend class="field-label">Basement</legend>
+            <div class="seg" role="radiogroup" aria-label="Basement">
+              <label><input type="radio" name="bsmt" value="any" checked><span>Any</span></label>
+              <label><input type="radio" name="bsmt" value="yes"><span>Yes</span></label>
+              <label><input type="radio" name="bsmt" value="no"><span>No</span></label>
+              <label><input type="radio" name="bsmt" value="unknown"><span>Unknown</span></label>
+            </div>
+            <p class="field-hint">Unknown means the basement field is blank, which is not the same as No.</p>
+          </fieldset>
         </div>
-        <div class="chart-body">
-          <ul class="chart" id="q1-chart" aria-label="Horizontal bar chart of median sale price by city, highest first"></ul>
-        </div>
-      </section>
-    </section>
-
-    <!-- Q2 -->
-    <section class="question" aria-labelledby="q2-title">
-      <p class="q-label">Question 2</p>
-      <h2 id="q2-title">Which city's mean sale price is furthest above its median?</h2>
-      <div class="answer" id="q2-answer"><p>Loading…</p></div>
-
-      <section class="card" aria-labelledby="q2-chart-title">
-        <div class="card-head">
-          <h3 id="q2-chart-title" class="chart-title">Mean and median sale price by city, all rows</h3>
-          <p id="q2-chart-sub">Sorted by how far the mean is above the median, as a percent of the median.</p>
-          <div class="legend" aria-hidden="true">
-            <span class="key"><span class="swatch median"></span>Median</span>
-            <span class="key"><span class="swatch mean"></span>Mean</span>
-            <span class="key">Right column: mean above median, % of median</span>
+        <div class="filter-actions">
+          <p class="filter-summary" id="filter-summary" aria-live="polite"></p>
+          <div class="buttons">
+            <button type="button" class="btn btn-ghost" id="reset-filters">Reset filters</button>
+            <button type="button" class="btn" id="copy-link"><svg aria-hidden="true" viewBox="0 0 24 24" class="btn-icon"><path d="M10 14a5 5 0 0 0 7.07 0l3.54-3.54a5 5 0 0 0-7.07-7.07L12 4.93M14 10a5 5 0 0 0-7.07 0L3.39 13.54a5 5 0 0 0 7.07 7.07L12 19.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Copy link to this view</button>
           </div>
         </div>
-        <div class="chart-body">
-          <ul class="dots" id="q2-chart" aria-label="Dot chart of mean and median sale price by city, all rows, sorted by the gap between them"></ul>
+      </form>
+
+      <p class="empty-banner" id="explore-empty" hidden>No sales match these filters. Try widening the price or living area range, or choose “Any” for bedrooms or basement.</p>
+
+      <ul class="kpis" aria-label="Key numbers for the filtered sales">
+        <li class="kpi"><span class="kpi-label">Median sale price</span><span class="kpi-num" id="k-price">–</span><span class="kpi-sub" id="k-price-sub"></span></li>
+        <li class="kpi"><span class="kpi-label">Number of sales</span><span class="kpi-num" id="k-sales">–</span><span class="kpi-sub" id="k-sales-sub"></span></li>
+        <li class="kpi"><span class="kpi-label">Median days on market</span><span class="kpi-num" id="k-dom">–</span><span class="kpi-sub" id="k-dom-sub"></span></li>
+        <li class="kpi"><span class="kpi-label">Median living area</span><span class="kpi-num" id="k-area">–</span><span class="kpi-sub" id="k-area-sub"></span></li>
+      </ul>
+
+      <div class="grid-2">
+        <section class="card" aria-labelledby="map-title">
+          <div class="card-head">
+            <h3 id="map-title">Map of the 18 cities</h3>
+            <p>Each circle sits at the median location of a city's sales and is sized by the number of filtered sales. Click a city to filter the whole section to it; click it again to clear.</p>
+          </div>
+          <div class="map" id="map" role="application" aria-label="Map of cities. Use the City filter above for keyboard access."></div>
+        </section>
+        <section class="card" aria-labelledby="trend-title">
+          <div class="card-head">
+            <h3 id="trend-title">Median sale price by quarter</h3>
+            <p id="trend-sub">Filtered sales, by the quarter of the sale date.</p>
+          </div>
+          <div class="chart-box chart-trend"><canvas id="c-trend" role="img" aria-label="Line chart of median sale price by quarter for the filtered sales"></canvas></div>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="compare-title">
+        <div class="card-head">
+          <h3 id="compare-title">Side-by-side comparison</h3>
+          <p>Pick two campus areas or cities. The comparison uses the filters above, except campus area and city.</p>
         </div>
+        <div class="compare-controls">
+          <label class="field">
+            <span class="field-label"><span class="dot-key a" aria-hidden="true"></span>First</span>
+            <span class="select"><select id="cmp-a"></select></span>
+          </label>
+          <span class="vs" aria-hidden="true">vs</span>
+          <label class="field">
+            <span class="field-label"><span class="dot-key b" aria-hidden="true"></span>Second</span>
+            <span class="select"><select id="cmp-b"></select></span>
+          </label>
+        </div>
+        <div class="compare" id="compare"></div>
       </section>
 
-      <section class="card">
+      <section class="card" aria-labelledby="table-title">
+        <div class="card-head">
+          <h3 id="table-title">Cities in the filtered sales</h3>
+          <p>Click a column heading to sort. Click it again to reverse the order.</p>
+        </div>
         <div class="table-wrap">
-          <table id="q2-table">
-            <caption>Mean and median sale price by city, all rows (no price rule). Gap is how far the mean is above the median, as a percent of the median.</caption>
+          <table class="data-table sortable" id="city-table">
+            <caption class="sr-only">Filtered sales by city. Column headings are buttons that sort the table.</caption>
             <thead>
               <tr>
-                <th scope="col">City</th>
-                <th scope="col" class="num">Sales</th>
-                <th scope="col" class="num">Median</th>
-                <th scope="col" class="num">Mean</th>
-                <th scope="col" class="num">Gap</th>
+                <th scope="col" data-key="name" data-type="text"><button type="button">City</button></th>
+                <th scope="col" data-key="campusShort" data-type="text" class="col-campus"><button type="button">Campus area</button></th>
+                <th scope="col" data-key="n" class="num"><button type="button">Sales</button></th>
+                <th scope="col" data-key="medPrice" class="num"><button type="button"><span class="lbl-long">Median price</span><span class="lbl-short">Median</span></button></th>
+                <th scope="col" data-key="medDom" class="num"><button type="button"><span class="lbl-long">Median days on market</span><span class="lbl-short">Days</span></button></th>
+                <th scope="col" data-key="medArea" class="num col-area"><button type="button">Median sq ft</button></th>
+                <th scope="col" data-key="medPpsf" class="num col-ppsf"><button type="button">Median $/sq ft</button></th>
               </tr>
             </thead>
             <tbody></tbody>
           </table>
         </div>
+        <p class="table-note" id="table-note"></p>
       </section>
+    </section>
+
+    <!-- ============================ Q1 – Q6 ============================ -->
+    <section id="fixed-questions" class="section" aria-labelledby="fixed-title">
+      <div class="section-head">
+        <p class="kicker">Questions 1–6</p>
+        <h2 id="fixed-title">The full dataset</h2>
+        <p class="section-intro">These answers always use the whole dataset under the rules in <a href="#methods">Data and methods</a>. The filters above do not change them.</p>
+      </div>
+
+      <article class="question" id="q1" aria-labelledby="q1-title">
+        <p class="q-label">Q1</p>
+        <h3 id="q1-title">Which city has the highest median sale price?</h3>
+        <div class="answer" id="q1-answer"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4>Median sale price by city</h4><p>Valid prices only. All 18 cities, highest first; the answer is in orange.</p></figcaption>
+          <div class="chart-box chart-cities"><canvas id="c-q1" role="img" aria-label="Horizontal bar chart of median sale price for each city"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q2" aria-labelledby="q2-title">
+        <p class="q-label">Q2</p>
+        <h3 id="q2-title">Which city's mean sale price is furthest above its median?</h3>
+        <div class="answer" id="q2-answer"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4>Mean and median sale price by city</h4><p>All rows, no price rule. Sorted by the gap, (mean − median) ÷ median, shown at the right.</p></figcaption>
+          <div class="chart-box chart-cities"><canvas id="c-q2" role="img" aria-label="Dot chart of mean and median sale price for each city, all rows"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q3" aria-labelledby="q3-title">
+        <p class="q-label">Q3</p>
+        <h3 id="q3-title">Which cities change rank when the price rule is applied to the mean?</h3>
+        <div class="answer" id="q3-answer"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4>Rank by mean sale price: all rows vs valid prices</h4><p>Rank 1 is the highest mean. Cities that change rank are in orange.</p></figcaption>
+          <div class="chart-box chart-slope"><canvas id="c-q3" role="img" aria-label="Slope chart of each city's rank by mean sale price, all rows on the left and valid prices on the right"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q4" aria-labelledby="q4-title">
+        <p class="q-label">Q4</p>
+        <h3 id="q4-title">How did each campus area's median sale price change from 2024 to 2025?</h3>
+        <div class="answer" id="q4-answer"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4>Change in median sale price, 2024 to 2025</h4><p>Valid prices, by year of sale. <span class="key-inline"><span class="sw accent"></span>Largest increase</span> <span class="key-inline"><span class="sw primary"></span>Decrease</span></p></figcaption>
+          <div class="chart-box chart-campus"><canvas id="c-q4" role="img" aria-label="Bar chart of the percent change in median sale price from 2024 to 2025 for each campus area"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q5" aria-labelledby="q5-title">
+        <p class="q-label">Q5</p>
+        <h3 id="q5-title">Where do homes sell slowest and fastest?</h3>
+        <div class="answer" id="q5-answer"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4>Median days on market by campus area</h4><p>Valid prices, sales with both a list and a contract date. <span class="key-inline"><span class="sw accent"></span>Slowest</span> <span class="key-inline"><span class="sw primary"></span>Fastest</span></p></figcaption>
+          <div class="chart-box chart-campus"><canvas id="c-q5" role="img" aria-label="Bar chart of median days on market for each campus area"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q6" aria-labelledby="q6-title">
+        <p class="q-label">Q6</p>
+        <h3 id="q6-title">Which campus area has the highest and lowest property tax burden?</h3>
+        <div class="answer" id="q6-answer"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4>Total annual tax as a percent of total sale price</h4><p>Valid prices with a tax bill above $0 and under 10% of the sale price. <span class="key-inline"><span class="sw accent"></span>Highest</span> <span class="key-inline"><span class="sw primary"></span>Lowest</span></p></figcaption>
+          <div class="chart-box chart-campus"><canvas id="c-q6" role="img" aria-label="Dot chart of tax burden for each campus area"></canvas></div>
+        </figure>
+      </article>
+    </section>
+
+    <!-- ============================ Q7 – Q10 ============================ -->
+    <section id="interactive-questions" class="section" aria-labelledby="interactive-title">
+      <div class="section-head">
+        <p class="kicker">Questions 7–10</p>
+        <h2 id="interactive-title">Try your own settings</h2>
+        <p class="section-intro">Each question has its own controls, and the answer and chart update as you change them. Q7, Q8 and Q10 use valid prices only, so a price above $5,000,000 is never counted, even if you type a higher number. Q9 uses every sale with a sale date. All ranges include their end values.</p>
+      </div>
+
+      <article class="question" id="q7" aria-labelledby="q7-title">
+        <p class="q-label">Q7</p>
+        <h3 id="q7-title">For a given number of bedrooms, which city has the lowest median sale price?</h3>
+        <div class="q-controls">
+          <label class="field">
+            <span class="field-label">Exact number of bedrooms</span>
+            <span class="select"><select id="q7-beds"></select></span>
+          </label>
+        </div>
+        <div class="answer" id="q7-answer" aria-live="polite"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4 id="q7-chart-title">Median sale price by city</h4><p>Lowest first, with the number of sales behind each median.</p></figcaption>
+          <div class="chart-box chart-cities" id="q7-box"><canvas id="c-q7" role="img" aria-label="Bar chart of median sale price by city for the selected bedroom count"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q8" aria-labelledby="q8-title">
+        <p class="q-label">Q8</p>
+        <h3 id="q8-title">In a given price range, which city sells fastest?</h3>
+        <div class="q-controls">
+          <label class="field">
+            <span class="field-label">Minimum price (USD)</span>
+            <input type="number" id="q8-min" inputmode="numeric" min="0" step="1000" value="200000">
+          </label>
+          <label class="field">
+            <span class="field-label">Maximum price (USD)</span>
+            <input type="number" id="q8-max" inputmode="numeric" min="0" step="1000" value="400000">
+          </label>
+        </div>
+        <div class="answer" id="q8-answer" aria-live="polite"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4 id="q8-chart-title">Median days on market by city</h4><p>Sales with both a list and a contract date. Shortest first, with the number of sales used.</p></figcaption>
+          <div class="chart-box chart-cities" id="q8-box"><canvas id="c-q8" role="img" aria-label="Bar chart of median days on market by city for the selected price range"></canvas></div>
+        </figure>
+      </article>
+
+      <article class="question" id="q9" aria-labelledby="q9-title">
+        <p class="q-label">Q9</p>
+        <h3 id="q9-title">For a given city and year, which month has the most sales?</h3>
+        <div class="q-controls">
+          <label class="field">
+            <span class="field-label">City</span>
+            <span class="select"><select id="q9-city"></select></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Year of sale</span>
+            <span class="select"><select id="q9-year"></select></span>
+          </label>
+        </div>
+        <div class="answer" id="q9-answer" aria-live="polite"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4 id="q9-chart-title">Number of sales by month</h4><p>All rows with a sale date, no price rule. The peak month is in orange.</p></figcaption>
+          <div class="chart-box chart-months" id="q9-box"><canvas id="c-q9" role="img" aria-label="Line chart of the number of sales in each month"></canvas></div>
+          <ol class="month-grid" id="q9-months" aria-label="Sales in each month"></ol>
+        </figure>
+      </article>
+
+      <article class="question" id="q10" aria-labelledby="q10-title">
+        <p class="q-label">Q10</p>
+        <h3 id="q10-title">On a given budget, how close to campus do buyers end up?</h3>
+        <div class="q-controls">
+          <label class="field">
+            <span class="field-label">Campus area</span>
+            <span class="select"><select id="q10-campus"></select></span>
+          </label>
+          <label class="field">
+            <span class="field-label">Maximum budget (USD)</span>
+            <input type="number" id="q10-budget" inputmode="numeric" min="0" step="1000" value="400000">
+          </label>
+          <label class="field">
+            <span class="field-label">Minimum bedrooms</span>
+            <input type="number" id="q10-beds" inputmode="numeric" min="0" step="1" value="3">
+          </label>
+        </div>
+        <div class="answer" id="q10-answer" aria-live="polite"><p>Loading…</p></div>
+        <figure class="card chart-card">
+          <figcaption class="card-head"><h4 id="q10-chart-title">Distance to campus of the qualifying sales</h4><p>Histogram in half-mile bins. The orange line marks the median distance.</p></figcaption>
+          <div class="chart-box chart-hist" id="q10-box"><canvas id="c-q10" role="img" aria-label="Histogram of straight-line miles to campus for the qualifying sales"></canvas></div>
+        </figure>
+      </article>
+    </section>
+
+    <!-- ============================ INSIGHTS ============================ -->
+    <section id="insights" class="section" aria-labelledby="insights-title">
+      <div class="section-head">
+        <p class="kicker">Insights</p>
+        <h2 id="insights-title">Insights</h2>
+      </div>
+
+      <article class="insight card" id="p1" aria-labelledby="p1-title">
+        <p class="q-label">P1 · Data quality</p>
+        <h3 id="p1-title">Impossible prices: a few sales move the means, not the medians</h3>
+        <div class="prose" id="p1-text"><p>Loading…</p></div>
+        <div class="table-wrap">
+          <table class="data-table" id="p1-table">
+            <caption>Cities whose mean sale price changes when the price rule is applied, largest change first</caption>
+            <thead>
+              <tr>
+                <th scope="col">City</th>
+                <th scope="col" class="num">Rows removed</th>
+                <th scope="col" class="num"><span class="lbl-long">Mean, all rows</span><span class="lbl-short">All rows</span></th>
+                <th scope="col" class="num"><span class="lbl-long">Mean, valid prices</span><span class="lbl-short">Valid</span></th>
+                <th scope="col" class="num"><span class="lbl-long">Change in mean</span><span class="lbl-short">Change</span></th>
+                <th scope="col" class="num">Change in median</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="insight card" id="p2" aria-labelledby="p2-title">
+        <p class="q-label">P2 · Working with a coding agent</p>
+        <h3 id="p2-title">Directing an agent instead of writing pandas</h3>
+        <div class="prose">
+          <p>I built this site by directing Claude Code (a cloud session in the Claude app) instead of writing pandas or SQL in a Jupyter notebook myself. My job was to set the rules, check the numbers and decide how the site should look and behave.</p>
+          <p>Some steps were far faster with the agent. A notebook answers “median price by city” in one line of pandas, but a notebook cannot easily become a public website with a clickable map, a dual-handle slider, filters saved in the link and a dark mode. The agent built each of those in one request. Doing that by hand would have meant learning Leaflet, Chart.js and browser JavaScript first.</p>
+          <p>The agent also made mistakes, so checking mattered. Its first phone layouts cut off city names and pushed a table column off the screen, and its first light/dark button covered the small label above the title. These were caught in screenshots at phone width and in dark mode, so I now ask for those checks after every change. Early on, the city medians did not match the description sheet; recomputing them both ways showed that the sheet uses a $1,000 cutoff while my rule uses $10,000. For the final numbers I had it write a separate Python check (scripts/check_answers.py) and compare every Q1–Q6 answer with the page. That check also found a four-way tie for the fastest days on market in Q5, which a single “top 1” in pandas would have hidden.</p>
+          <p>For quick exploration I would still pick a notebook: I can see every intermediate table. For building something other people use, I prefer the agent, as long as I verify its numbers a second way.</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================ METHODS ============================ -->
+    <section id="methods" class="section" aria-labelledby="methods-title">
+      <div class="section-head">
+        <p class="kicker">Data and methods</p>
+        <h2 id="methods-title">Data and methods</h2>
+      </div>
+      <div class="card prose methods" id="methods-body">
+        <h3>The data</h3>
+        <p>College-town home sales dataset, version 1.0: <span data-fill="total-rows">…</span> completed home sales in 18 cities around 11 university campuses, collected in March 2026. The page loads <code>data/college_town_home_sales.csv</code> and computes every number in your browser each time it opens. Nothing is typed in by hand.</p>
+        <h3>Rules used for every number</h3>
+        <ul>
+          <li><strong>Price rule.</strong> A valid price is a <code>sale_price</code> from $10,000 to $5,000,000, inclusive. Every number uses valid prices only, except Q2 and Q3(a), which use all rows, and Q9, which uses every row with a sale date. The rule removes <span data-fill="below-lo">…</span> sales under $10,000 and <span data-fill="above-hi">…</span> over $5,000,000, leaving <span data-fill="valid-rows">…</span>.</li>
+          <li><strong>City</strong> is the <code>city</code> and <code>state</code> columns together, for example “Champaign, IL” (18 cities). <strong>Campus area</strong> is the <code>university</code> column (11 values). Charts use short campus names; the full names are in the tooltips and answers.</li>
+          <li><strong>Days on market</strong> is <code>contract_date − list_date</code> in days, counted only for sales that have both dates (<span data-fill="dom-rows">…</span> rows in total). A blank date is never treated as zero.</li>
+          <li><strong>Year and month</strong> come from <code>sale_date</code>. <span data-fill="no-sale-date">…</span> rows have no sale date and are left out of anything by year or month.</li>
+          <li><strong>Statistic.</strong> The median, unless a question asks for the mean. The median of an even number of values is the average of the middle two.</li>
+          <li><strong>Rounding.</strong> Dollar amounts are shown to the whole dollar; everything else to one decimal place. Calculations use unrounded values.</li>
+          <li><strong>Ties.</strong> When cities or campus areas tie, all of them are reported.</li>
+          <li><strong>Duplicates.</strong> No rows are dropped for sharing a street address. <code>listing_id</code> is the key, so every sale counts once, including the State College condo units that share an address.</li>
+        </ul>
+        <h3>Missing and impossible values</h3>
+        <ul>
+          <li><strong>Dates:</strong> rows without both a list and a contract date are left out of days on market only; they still count everywhere else.</li>
+          <li><strong>Basement:</strong> a blank <code>has_basement</code> is shown as Unknown, never as No.</li>
+          <li><strong>Living area:</strong> when the living area filter is narrowed, rows with a blank or 0 living area are left out. At the full range, every row is kept. Price per square foot uses only rows with a living area above 0.</li>
+          <li><strong>Tax (Q6):</strong> only rows with a tax bill above $0 and under 10% of the sale price are used. This drops blank bills and impossible ones such as the $1,000,000,000 bill.</li>
+          <li><strong><code>home_type</code></strong> is not used, because it calls almost every row single-family, including condos.</li>
+        </ul>
+        <h3>Charts</h3>
+        <p>Q1–Q10 use six chart types: bar charts (Q1, Q4, Q5, Q7, Q8), a dumbbell chart (Q2), a slope chart (Q3), a dot plot (Q6), a line chart (Q9) and a histogram (Q10). The map places each city at the median latitude and longitude of its sales.</p>
+        <h3>Tools</h3>
+        <p>Plain HTML, CSS and JavaScript, with <a href="https://www.chartjs.org/">Chart.js</a> for charts and <a href="https://leafletjs.com/">Leaflet</a> for the map (both saved in this repository), map tiles by <a href="https://carto.com/attributions">CARTO</a> from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data, and the Inter and Source Serif 4 fonts from Google Fonts. Built with Claude Code. A separate script, <code>scripts/check_answers.py</code>, recomputes Q1–Q6 in Python to check the page.</p>
+        <h3>Citation</h3>
+        <p class="citation">College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+      </div>
     </section>
   </main>
 
-  <footer class="wrap">
-    <p><strong>Definitions.</strong> A city is the <code>city</code> and <code>state</code> columns together, for example "Champaign, IL". A valid price is a <code>sale_price</code> from $10,000 to $5,000,000, inclusive. The median of an even number of sales is the average of the middle two. Dollar amounts are rounded to the dollar and percents to one decimal place.</p>
-    <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Data: College-town home sales dataset, version 1.0 (2026), University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Values are as reported by the collection source, not verified against county records.</p>
+    </div>
   </footer>
 
-  <script>
-    // Every number on the page is computed here from the raw CSV.
-    const CSV_URL = "data/college_town_home_sales.csv";
-    const MIN_PRICE = 10000;
-    const MAX_PRICE = 5000000;
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-    const count = new Intl.NumberFormat("en-US");
-    const pct1 = x => x.toFixed(1) + "%";
-    const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
-
-    // A small CSV parser that handles quoted fields with commas, doubled quotes and line breaks.
-    // Every field stays as text; only sale_price is converted to a number below, so zipcode,
-    // county_fips and parcel_number keep their leading zeros.
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], field = "", inQuotes = false, i = 0;
-      const n = text.length;
-      while (i < n) {
-        const ch = text[i];
-        if (inQuotes) {
-          if (ch === '"') {
-            if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
-            inQuotes = false; i++; continue;
-          }
-          field += ch; i++; continue;
-        }
-        if (ch === '"') { inQuotes = true; i++; continue; }
-        if (ch === ",") { row.push(field); field = ""; i++; continue; }
-        if (ch === "\r") { i++; continue; }
-        if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; i++; continue; }
-        field += ch; i++;
-      }
-      if (field !== "" || row.length) { row.push(field); rows.push(row); }
-      return rows;
-    }
-
-    function median(sorted) {
-      const m = sorted.length >> 1;
-      return sorted.length % 2 ? sorted[m] : (sorted[m - 1] + sorted[m]) / 2;
-    }
-    const mean = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
-
-    function barChart(el, items, valueOf, describe) {
-      const max = Math.max(...items.map(valueOf));
-      items.forEach((c, i) => {
-        const li = document.createElement("li");
-        li.tabIndex = 0;
-        li.setAttribute("aria-label", describe(c));
-        li.title = describe(c);
-        const w = (valueOf(c) / max) * 78;
-        li.innerHTML =
-          `<span class="label">${esc(c.name)}</span>` +
-          `<span class="track"><span class="bar" style="width:${w}%${i === 0 ? "" : ";opacity:0.55"}"></span>` +
-          `<span class="value">${dollars.format(valueOf(c))}</span></span>`;
-        el.appendChild(li);
-      });
-    }
-
-    function niceMax(x) {
-      const step = 250000;
-      return Math.ceil(x / step) * step;
-    }
-
-    function dotChart(el, items) {
-      const top = Math.max(...items.map(c => Math.max(c.mean, c.median)));
-      const scaleMax = niceMax(top);
-      const pos = v => (v / scaleMax) * 100;
-
-      const head = document.createElement("li");
-      head.className = "head";
-      head.setAttribute("aria-hidden", "true");
-      head.innerHTML = `<span class="label"></span><span></span><span class="gap">Gap</span>`;
-      el.appendChild(head);
-
-      items.forEach((c, i) => {
-        const li = document.createElement("li");
-        li.tabIndex = 0;
-        if (i === 0) li.className = "top";
-        const text = `${c.name}: median ${dollars.format(c.median)}, mean ${dollars.format(c.mean)}, ` +
-          `mean ${c.gap >= 0 ? "above" : "below"} median by ${pct1(Math.abs(c.gap))}, ${count.format(c.all.length)} sales`;
-        li.setAttribute("aria-label", text);
-        li.title = text;
-        const lo = Math.min(c.mean, c.median), hi = Math.max(c.mean, c.median);
-        li.innerHTML =
-          `<span class="label">${esc(c.name)}</span>` +
-          `<span class="plot">` +
-            `<span class="link" style="left:${pos(lo)}%;width:${pos(hi) - pos(lo)}%"></span>` +
-            `<span class="dot median" style="left:${pos(c.median)}%"></span>` +
-            `<span class="dot mean" style="left:${pos(c.mean)}%"></span>` +
-          `</span>` +
-          `<span class="gap">${c.gap >= 0 ? "+" : "−"}${pct1(Math.abs(c.gap))}</span>`;
-        el.appendChild(li);
-      });
-
-      const axis = document.createElement("li");
-      axis.className = "axis-row";
-      axis.setAttribute("aria-hidden", "true");
-      let ticks = "";
-      for (let v = 0; v <= scaleMax; v += 250000) {
-        const label = v === 0 ? "$0" : v >= 1000000 ? `$${v / 1000000}M` : `$${v / 1000}K`;
-        ticks += `<span style="left:${pos(v)}%">${label}</span>`;
-      }
-      axis.innerHTML = `<span class="label"></span><span class="axis">${ticks}</span><span></span>`;
-      el.appendChild(axis);
-    }
-
-    fetch(CSV_URL)
-      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
-      .then(text => {
-        const rows = parseCSV(text);
-        const header = rows.shift();
-        const iCity = header.indexOf("city"), iState = header.indexOf("state"), iPrice = header.indexOf("sale_price");
-        if (iCity < 0 || iState < 0 || iPrice < 0) throw new Error("expected columns not found");
-
-        // Group every row's price by city and state.
-        const byCity = new Map();
-        let total = 0;
-        for (const r of rows) {
-          if (r.length < header.length) continue; // skips a blank last line
-          const price = Number(r[iPrice]);
-          if (r[iPrice] === "" || !Number.isFinite(price)) continue;
-          const name = `${r[iCity]}, ${r[iState]}`;
-          if (!byCity.has(name)) byCity.set(name, []);
-          byCity.get(name).push(price);
-          total++;
-        }
-
-        const cities = [...byCity.entries()].map(([name, prices]) => {
-          const all = prices.slice().sort((a, b) => a - b);
-          const valid = all.filter(p => p >= MIN_PRICE && p <= MAX_PRICE);
-          const med = median(all), avg = mean(all);
-          return {
-            name, all, valid,
-            validMedian: median(valid),
-            median: med,
-            mean: avg,
-            gap: (avg - med) / med * 100,
-          };
-        });
-        const validTotal = cities.reduce((s, c) => s + c.valid.length, 0);
-        const below = total - validTotal - cities.reduce((s, c) => s + c.all.filter(p => p > MAX_PRICE).length, 0);
-        const above = cities.reduce((s, c) => s + c.all.filter(p => p > MAX_PRICE).length, 0);
-
-        document.getElementById("status").innerHTML =
-          `<strong>Data used:</strong> ${count.format(total)} sales in ${count.format(cities.length)} cities. ` +
-          `Question 1 uses only valid prices, from ${dollars.format(MIN_PRICE)} to ${dollars.format(MAX_PRICE)} inclusive: ` +
-          `${count.format(validTotal)} sales, leaving out ${count.format(below)} below ${dollars.format(MIN_PRICE)} and ` +
-          `${count.format(above)} above ${dollars.format(MAX_PRICE)}. Question 2 uses all ${count.format(total)} sales, as asked.`;
-
-        // ---------- Q1 ----------
-        const q1 = cities.slice().sort((a, b) => b.validMedian - a.validMedian);
-        const first = q1[0], second = q1[1], last = q1[q1.length - 1];
-        document.getElementById("q1-answer").innerHTML =
-          `<p><strong>${esc(first.name)}</strong> has the highest median sale price, <strong>${dollars.format(first.validMedian)}</strong>, ` +
-          `from ${count.format(first.valid.length)} sales with a valid price. ` +
-          `${esc(second.name)} is next at ${dollars.format(second.validMedian)}, ` +
-          `${dollars.format(first.validMedian - second.validMedian)} lower. ` +
-          `The lowest is ${esc(last.name)} at ${dollars.format(last.validMedian)}.</p>`;
-        document.getElementById("q1-chart-sub").textContent =
-          `All ${cities.length} cities, highest first. Prices from ${dollars.format(MIN_PRICE)} to ${dollars.format(MAX_PRICE)} only. Hover over or tab to a bar to see its sales count.`;
-        barChart(document.getElementById("q1-chart"), q1, c => c.validMedian,
-          c => `${c.name}: median ${dollars.format(c.validMedian)} from ${count.format(c.valid.length)} sales`);
-
-        // ---------- Q2 ----------
-        const q2 = cities.slice().sort((a, b) => b.gap - a.gap);
-        const top = q2[0];
-        const biggest = top.all[top.all.length - 1];
-        const meanWithout = mean(top.all.slice(0, -1));
-        const gapWithout = (meanWithout - top.median) / top.median * 100;
-        const overMax = top.all.filter(p => p > MAX_PRICE);
-        const runnerUp = q2[1];
-        const datasetMax = Math.max(...cities.map(c => c.all[c.all.length - 1]));
-        document.getElementById("q2-answer").innerHTML =
-          `<p><strong>${esc(top.name)}</strong>: its mean sale price, <strong>${dollars.format(top.mean)}</strong>, is ` +
-          `<strong>${pct1(top.gap)}</strong> above its median of ${dollars.format(top.median)}, using all ` +
-          `${count.format(top.all.length)} of its sales. ${esc(runnerUp.name)} is next at ${pct1(runnerUp.gap)}.</p>` +
-          `<p><strong>Why:</strong> a median ignores how large the biggest sales are, but a mean does not. ` +
-          `${esc(top.name)} has ${count.format(overMax.length)} sales above ${dollars.format(MAX_PRICE)}, and the largest, ` +
-          `${dollars.format(biggest)}${biggest === datasetMax ? ", is the most expensive sale in the whole dataset" : ""}. That one sale alone lifts the mean from ` +
-          `${dollars.format(meanWithout)} to ${dollars.format(top.mean)}; without it the gap would be ${pct1(gapWithout)}.</p>`;
-        dotChart(document.getElementById("q2-chart"), q2);
-
-        const tbody = document.querySelector("#q2-table tbody");
-        q2.forEach((c, i) => {
-          const tr = document.createElement("tr");
-          const cls = i === 0 ? " top" : "";
-          tr.innerHTML =
-            `<td class="city${cls}">${esc(c.name)}</td>` +
-            `<td class="num">${count.format(c.all.length)}</td>` +
-            `<td class="num">${dollars.format(c.median)}</td>` +
-            `<td class="num">${dollars.format(c.mean)}</td>` +
-            `<td class="num${cls}">${c.gap >= 0 ? "+" : "−"}${pct1(Math.abs(c.gap))}</td>`;
-          tbody.appendChild(tr);
-        });
-      })
-      .catch(err => {
-        document.getElementById("status").innerHTML =
-          `<span class="error">Could not load or read ${CSV_URL} (${esc(err.message)}).</span>`;
-      });
-  </script>
-  <script>
-    // Light/dark toggle. The button names the mode it switches to.
-    (function () {
-      const root = document.documentElement;
-      const btn = document.getElementById("theme-toggle");
-      const system = window.matchMedia("(prefers-color-scheme: dark)");
-      const current = () => root.dataset.theme || (system.matches ? "dark" : "light");
-      function update() {
-        const next = current() === "dark" ? "light" : "dark";
-        btn.setAttribute("aria-label", `Switch to ${next} mode`);
-        btn.querySelector(".icon").textContent = next === "dark" ? "☾" : "☀";
-        btn.querySelector(".text").textContent = next === "dark" ? "Dark" : "Light";
-      }
-      btn.addEventListener("click", () => {
-        const next = current() === "dark" ? "light" : "dark";
-        root.dataset.theme = next;
-        try { localStorage.setItem("theme", next); } catch (e) {}
-        update();
-      });
-      // With nothing saved, keep the button right if the system setting changes.
-      system.addEventListener("change", update);
-      update();
-    })();
-  </script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
