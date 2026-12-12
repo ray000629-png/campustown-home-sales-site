@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   const strong = s => `<strong>${esc(s)}</strong>`;
   const setHTML = (id, html) => { $(id).innerHTML = html; };
+  const glance = {}; // headline facts for the "at a glance" strip, filled by Q1-Q6
 
   // Horizontal bar chart of one value per category, the answer categories in orange.
   function hBar(id, items, opts) {
@@ -52,6 +53,7 @@
       .sort((a, b) => b.med - a.med);
     const top = App.best(cities, c => c.med, true);
     const rest = cities.filter(c => !top.includes(c));
+    glance.q1 = { num: fmt.money(top[0].med), text: `<strong>${App.list(top.map(c => esc(c.name)))}</strong>: highest median sale price` };
     const low = App.best(cities, c => c.med, false);
     setHTML("q1-answer",
       `<p>${App.list(top.map(c => strong(c.name)))} ${top.length > 1 ? "tie for" : "has"} the highest median sale price: <strong>${fmt.money(top[0].med)}</strong>` +
@@ -77,6 +79,7 @@
     const top = App.best(cities, c => c.gap, true);
     const next = cities.find(c => !top.includes(c));
     const t = top[0];
+    glance.q2 = { num: fmt.pct(t.gap), text: `<strong>${App.list(top.map(c => esc(c.name)))}</strong>: mean furthest above the median` };
     const biggest = t.prices[t.prices.length - 1];
     const meanWithout = App.mean(t.prices.slice(0, -1));
     const gapWithout = (meanWithout - t.med) / t.med * 100;
@@ -149,6 +152,7 @@
       return { name: a.name, rankAll: a.rank, rankValid: v.rank, meanAll: a.mean, meanValid: v.mean, moved: a.rank - v.rank };
     });
     const changed = cities.filter(c => c.moved !== 0).sort((a, b) => Math.abs(b.moved) - Math.abs(a.moved) || a.rankAll - b.rankAll);
+    glance.q3 = { num: `${fmt.int(changed.length)} ${changed.length === 1 ? "city" : "cities"}`, text: `change rank by mean when the price rule is applied` + (changed.length ? `, led by <strong>${esc(changed[0].name)}</strong>` : "") };
     const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th");
     const phrase = c => `${strong(c.name)} ${c.moved > 0 ? "rises" : "falls"} <strong>${Math.abs(c.moved)}</strong> ${Math.abs(c.moved) === 1 ? "place" : "places"} (${ord(c.rankAll)} to ${ord(c.rankValid)})`;
     const biggestDrop = changed.find(c => c.moved < 0);
@@ -216,6 +220,7 @@
     }).sort((a, b) => b.pct - a.pct);
     const top = App.best(areas, a => a.pct, true).filter(a => a.pct > 0);
     const down = areas.filter(a => a.pct < 0).sort((a, b) => a.pct - b.pct);
+    glance.q4 = { num: fmt.signedPct(top[0].pct), text: `<strong>${App.list(top.map(a => esc(App.shortCampus(a.name))))}</strong>: largest rise in median price, 2024 to 2025` };
     const desc = a => `${fmt.money(a.m24)} in 2024 to ${fmt.money(a.m25)} in 2025`;
     setHTML("q4-answer",
       `<p><strong>Largest increase:</strong> ${App.list(top.map(a => strong(a.name)))}, <strong>${fmt.signedPct(top[0].pct)}</strong> (${desc(top[0])}).</p>` +
@@ -243,6 +248,7 @@
     const areas = [...App.groupBy(withDom, "campus")].map(([name, rs]) => ({ name, short: App.shortCampus(name), n: rs.length, med: App.median(rs.map(r => r.dom)) }))
       .sort((a, b) => b.med - a.med || a.short.localeCompare(b.short));
     const slow = App.best(areas, a => a.med, true), fast = App.best(areas, a => a.med, false);
+    glance.q5 = { num: fmt.days(slow[0].med), text: `<strong>${App.list(slow.map(a => esc(App.shortCampus(a.name))))}</strong>: slowest median days on market` };
     const who = (list, word) => list.length === 1
       ? `${strong(list[0].name)}, with a median of <strong>${fmt.days(list[0].med)}</strong> (${fmt.sales(list[0].n)})`
       : `a ${list.length}-way tie at <strong>${fmt.days(list[0].med)}</strong>: ${App.list(list.map(a => `${strong(a.name)} (${fmt.sales(a.n)})`))}`;
@@ -268,6 +274,7 @@
       return { name, short: App.shortCampus(name), n: rs.length, tax, price, pct: tax / price * 100 };
     }).sort((a, b) => b.pct - a.pct);
     const hi = App.best(areas, a => a.pct, true), lo = App.best(areas, a => a.pct, false);
+    glance.q6 = { num: fmt.pct2(hi[0].pct), text: `<strong>${App.list(hi.map(a => esc(App.shortCampus(a.name))))}</strong>: highest tax burden` };
     const who = list => App.list(list.map(a => `${strong(a.name)}, <strong>${fmt.pct2(a.pct)}</strong> (${fmt.money(a.tax)} in tax on ${fmt.money(a.price)} of sales, ${fmt.sales(a.n)})`));
     setHTML("q6-answer",
       `<p><strong>Highest tax burden:</strong> ${who(hi)}.</p><p><strong>Lowest:</strong> ${who(lo)}.</p>` +
@@ -560,6 +567,14 @@
       "valid-rows": fmt.int(rows.filter(r => r.valid).length),
       "dom-rows": fmt.int(rows.filter(r => r.dom !== null).length),
       "no-sale-date": fmt.int(rows.filter(r => r.year === null).length),
+      "cities": fmt.int(new Set(rows.map(r => r.city)).size),
+      "campuses": fmt.int(new Set(rows.map(r => r.campus)).size),
+      "date-range": (() => {
+        const ym = rows.filter(r => r.year !== null).map(r => r.year * 12 + r.month - 1);
+        const a = Math.min(...ym), b = Math.max(...ym);
+        const name = v => `${App.MONTHS[v % 12]} ${Math.floor(v / 12)}`;
+        return `${name(a)} – ${name(b)}`;
+      })(),
     };
     document.querySelectorAll("[data-fill]").forEach(el => { el.textContent = vals[el.dataset.fill]; });
   }
@@ -568,5 +583,7 @@
     fills(rows);
     q1(rows); q2(rows); q3(rows); q4(rows); q5(rows); q6(rows);
     p1(rows);
+    $("glance").innerHTML = ["q1", "q2", "q3", "q4", "q5", "q6"].map(q => `<li><a href="#${q}">
+      <span class="g-q">${q.toUpperCase()}</span><span class="g-num">${glance[q].num}</span><span class="g-text">${glance[q].text}</span></a></li>`).join("");
   };
 })();
