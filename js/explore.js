@@ -246,23 +246,29 @@
   };
 
   // ---------- Map ----------
-  let map = null, tiles = null;
+  let map = null, states = null;
   const markers = new Map();
+  const STATES_URL = "vendor/us-states/us-states.json"; // U.S. Census state outlines, saved in this repository
 
-  function tileUrl() {
-    const dark = document.documentElement.dataset.theme === "dark" ||
-      (!document.documentElement.dataset.theme && window.matchMedia("(prefers-color-scheme: dark)").matches);
-    return `https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`;
-  }
+  // The background is drawn from the state outlines in the site's own colors, so it follows light and dark mode.
+  const stateStyle = () => {
+    const T = App.theme();
+    return { color: T.mutedStrong, weight: 1, opacity: 0.9, fillColor: T.card, fillOpacity: 1 };
+  };
 
   function initMap() {
     if (typeof L === "undefined") return;
-    map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25, attributionControl: true });
-    tiles = L.tileLayer(tileUrl(), {
-      maxZoom: 18,
-      subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-    }).addTo(map);
+    map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.25, minZoom: 3, maxZoom: 9, attributionControl: true });
+    map.attributionControl.setPrefix(false);
+    map.attributionControl.addAttribution('<a href="https://leafletjs.com/">Leaflet</a> · State outlines: U.S. Census Bureau');
+    // A pane under the city circles, so the outlines never catch clicks.
+    map.createPane("states");
+    map.getPane("states").style.zIndex = 350;
+    map.getPane("states").style.pointerEvents = "none";
+    fetch(STATES_URL)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(geo => { states = L.geoJSON(geo, { pane: "states", interactive: false, style: stateStyle }).addTo(map); })
+      .catch(err => console.warn("State outlines could not be loaded:", err)); // the circles still work without them
     const byCity = App.groupBy(App.rows, "city");
     const pts = [];
     for (const [city, rs] of byCity) {
@@ -298,7 +304,7 @@
   }
 
   App.updateMapTheme = () => {
-    if (tiles) tiles.setUrl(tileUrl());
+    if (states) states.setStyle(stateStyle());
     if (App.rows) renderMap();
   };
 

@@ -86,3 +86,9 @@ Copy this outline for each entry:
   - **Tab:** a house icon and a sentence-case tab title.
   - **Wording:** the same names for the same things everywhere ("Median sale price", "Median living area", "Median price per sq ft").
 - **Checked or changed:** The agent pressed Tab through the whole page in light and dark mode and checked that each stop shows a focus ring. Every one did except the map circles: Leaflet let you Tab to them, but they showed no ring and did nothing on Enter. It fixed that, then found that choosing a city with Enter lost keyboard focus, because the map moves the selected circle to the front. It fixed that too. It also saw a city tooltip cut off at the top edge of the map and moved tooltips to the side. It removed every chip in turn with the mouse and keyboard and checked the address and focus each time. It re-ran the browser test of every control (no errors) and checked that nothing scrolls sideways at 320, 360, 375, 414, 820 and 1280 pixels wide.
+
+## 2026-12-13: Replace the map background
+
+- **Asked:** "the map cannot show the background now, it shows it need api key to do so, change the map the an image of United state or other free accessible maps"
+- **Agent produced:** The map no longer loads CARTO map tiles. It draws U.S. state outlines from a public-domain U.S. Census Bureau GeoJSON file, now saved in `vendor/us-states/` with a note on where it came from. The outlines use the site's own colors, so they switch with light and dark mode. They sit under the city circles and never catch clicks. The Data and methods section and the map's credit line now name the new source.
+- **Checked or changed:** The agent checked that the page makes no requests to an outside map service, that the outlines show in light mode, dark mode and on a phone, and that the browser test of every control, including clicking a city on the map, still passes with no errors.
