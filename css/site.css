@@ -505,7 +505,7 @@ input[type="number"].invalid { border-color: var(--accent); }
 
 /* ---------- Map ---------- */
 .map { flex: 1; min-height: 22rem; margin: 0.75rem 1.25rem 1.25rem; border-radius: 8px; overflow: hidden; border: 1px solid var(--card-border); background: var(--card-head); z-index: 0; }
-.leaflet-container { font-family: var(--font-body); background: var(--card-head); }
+.leaflet-container { font-family: var(--font-body); background: color-mix(in srgb, var(--primary) 9%, var(--card-head)); }
 .leaflet-tooltip.map-tip {
   background: var(--tooltip-bg);
   color: var(--tooltip-text);
